@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Plan Helper</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Plan Helper Web</h2>
+
+    <label>Ano</label>
+    <select id="ano">
+        <option value="">Selecione</option>
+        <option value="ano1.xlsx">ANO1</option>
+        <option value="ano2.xlsx">ANO2</option>
+    </select>
+
+    <label>Guia</label>
+    <select id="guia"></select>
+
+    <label>Disciplina</label>
+    <select id="disciplina"></select>
+
+    <label>Bimestre</label>
+    <select id="bimestre">
+        <option value="">Selecione</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+    </select>
+
+    <label>Semana Inicial</label>
+    <select id="semanaInicio"></select>
+
+    <label>Semana Final</label>
+    <select id="semanaFim"></select>
+
+    <button id="btnProcessar">Baixar</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

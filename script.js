@@ -16,7 +16,35 @@ document.addEventListener("DOMContentLoaded", function () {
     bimestreSelect.addEventListener("change", carregarSemanas);
     btnProcessar.addEventListener("click", processar);
 
+    function criarOpcaoPadrao(select, texto = "Selecione...") {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = texto;
+        option.selected = true;
+        option.disabled = true;
+        select.appendChild(option);
+    }
+
+    function limparCampos() {
+        guiaSelect.innerHTML = "";
+        disciplinaSelect.innerHTML = "";
+        semanaInicioSelect.innerHTML = "";
+        semanaFimSelect.innerHTML = "";
+
+        bimestreSelect.selectedIndex = 0;
+
+        criarOpcaoPadrao(guiaSelect);
+        criarOpcaoPadrao(disciplinaSelect);
+        criarOpcaoPadrao(semanaInicioSelect);
+        criarOpcaoPadrao(semanaFimSelect);
+
+        dadosAtuais = [];
+        workbook = null;
+    }
+
     async function carregarArquivo() {
+        limparCampos();
+
         const ano = anoSelect.value;
         if (!ano) return;
 
@@ -24,8 +52,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const arrayBuffer = await response.arrayBuffer();
 
         workbook = XLSX.read(arrayBuffer, { type: "array" });
-
-        guiaSelect.innerHTML = "";
 
         workbook.SheetNames.forEach(nome => {
             const option = document.createElement("option");
@@ -37,7 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function carregarDisciplinas() {
         const guia = guiaSelect.value;
-        if (!guia) return;
+        if (!guia || !workbook) return;
 
         const sheet = workbook.Sheets[guia];
         const json = XLSX.utils.sheet_to_json(sheet);
@@ -47,7 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
             ...new Set(
                 json
                     .map(r => r["Nome do componente"])
-                    .filter(nome => 
+                    .filter(nome =>
                         nome !== undefined &&
                         nome !== null &&
                         String(nome).trim() !== ""
@@ -57,6 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
         ];
 
         disciplinaSelect.innerHTML = "";
+        criarOpcaoPadrao(disciplinaSelect);
 
         disciplinas.forEach(d => {
             const option = document.createElement("option");
@@ -68,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function carregarSemanas() {
         const bimestre = bimestreSelect.value;
-        if (!bimestre) return;
+        if (!bimestre || dadosAtuais.length === 0) return;
 
         const semanas = [
             ...new Set(
@@ -80,6 +107,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         semanaInicioSelect.innerHTML = "";
         semanaFimSelect.innerHTML = "";
+
+        criarOpcaoPadrao(semanaInicioSelect);
+        criarOpcaoPadrao(semanaFimSelect);
 
         semanas.forEach(s => {
             const opt1 = document.createElement("option");
@@ -105,6 +135,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function processar() {
 
+        if (!workbook || dadosAtuais.length === 0) {
+            alert("Carregue um arquivo primeiro.");
+            return;
+        }
+
         const anoArquivo = anoSelect.value;
         const anoLabel = anoArquivo.includes("ano1") ? "ANO1" : "ANO2";
         const guia = guiaSelect.value;
@@ -113,7 +148,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const semanaInicio = Number(semanaInicioSelect.value);
         const semanaFim = Number(semanaFimSelect.value);
 
-        if (!disciplina || !bimestre || !semanaInicio || !semanaFim) {
+        if (!guia || !disciplina || !bimestre || !semanaInicio || !semanaFim) {
             alert("Preencha todos os campos.");
             return;
         }
@@ -167,4 +202,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         XLSX.writeFile(novoWorkbook, nomeArquivo);
     }
+
+    // Inicializa selects com placeholder
+    limparCampos();
 });
